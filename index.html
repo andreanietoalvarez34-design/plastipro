@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendario de kilos por máquina</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef0ee;--surface:#fff;--ink:#14231f;--mute:#5d6b66;--line:#cfd6d2;--accent:#0b6e4f;--accent-ink:#fff;--warn:#b4440f;--head:#14231f;--head-ink:#f4f7f5;--cell:#f7f9f7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1512;--surface:#16201c;--ink:#e8efeb;--mute:#97a8a0;--line:#2b3a34;--accent:#3fc08f;--accent-ink:#05231a;--warn:#f08a54;--head:#0a100d;--head-ink:#e8efeb;--cell:#1a2621;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1512;--surface:#16201c;--ink:#e8efeb;--mute:#97a8a0;--line:#2b3a34;--accent:#3fc08f;--accent-ink:#05231a;--warn:#f08a54;--head:#0a100d;--head-ink:#e8efeb;--cell:#1a2621;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 Barlow,system-ui,sans-serif}
+header{padding:20px 20px 12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font:700 30px/1 "Barlow Condensed",Impact,sans-serif;margin:0 0 4px;letter-spacing:.2px}
+.sub{color:var(--mute);margin:0;max-width:60ch}
+.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:600 14px Barlow,system-ui,sans-serif;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.range{font:700 20px "Barlow Condensed",sans-serif;min-width:190px;text-align:center}
+.opts{padding:0 20px 12px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:14px}
+.opts label{display:flex;gap:6px;align-items:center}
+.wrap{margin:0 20px 24px;overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);max-width:100%}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:860px}
+th,td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:right}
+thead th{background:var(--head);color:var(--head-ink);padding:10px 12px;font:700 17px "Barlow Condensed",sans-serif;position:sticky;top:0;z-index:2}
+thead th small{display:block;font:400 12px Barlow,sans-serif;opacity:.75}
+th.m,td.m{position:sticky;left:0;z-index:1;text-align:left;background:var(--surface);padding:0 12px;font-weight:600;min-width:96px;white-space:nowrap}
+thead th.m{background:var(--head);z-index:3}
+td.c{padding:0;background:var(--cell);height:54px;min-width:118px}
+td.c button{width:100%;height:100%;min-height:54px;border:0;border-radius:0;background:transparent;text-align:right;padding:6px 12px;display:block}
+td.c button:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.kg{font:700 18px "Barlow Condensed",sans-serif;display:block}
+.n{font-size:12px;color:var(--mute);font-weight:500}
+.empty{color:var(--line);font-weight:400}
+td.t{padding:8px 12px;font:700 18px "Barlow Condensed",sans-serif;background:var(--surface)}
+tfoot td,tfoot th{background:var(--head);color:var(--head-ink);padding:10px 12px;font:700 18px "Barlow Condensed",sans-serif;border-color:var(--head)}
+tfoot th.m{background:var(--head)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov.on{display:flex}
+.dlg{background:var(--surface);border-radius:10px;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:20px;border:1px solid var(--line)}
+.dlg h2{font:700 24px "Barlow Condensed",sans-serif;margin:0 0 2px}
+.row{display:grid;grid-template-columns:1.3fr .8fr 1fr;gap:8px;margin:12px 0 6px}
+label.f{display:block;font-size:13px;color:var(--mute);font-weight:500}
+input[type=text],input[type=number]{width:100%;font:500 16px Barlow,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-top:3px}
+.prev{background:var(--bg);border-radius:6px;padding:10px 12px;margin:8px 0;font-size:14px;min-height:44px}
+.prev.bad{color:var(--warn)}
+.list{margin:14px 0 4px}
+.it{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.it b{font:700 17px "Barlow Condensed",sans-serif}
+.it button{padding:4px 10px;font-size:13px}
+.foot{display:flex;justify-content:space-between;gap:8px;margin-top:14px;align-items:center}
+.tot{font:700 20px "Barlow Condensed",sans-serif}
+#grid{min-width:1550px}td.c{min-width:230px}
+.mt{width:100%;min-width:0;border-collapse:collapse}.mt thead th{position:static;background:transparent;color:var(--mute);font:600 12px Barlow,system-ui,sans-serif;padding:2px 6px;border:0;border-bottom:1px solid var(--line)}.mt td{padding:3px 6px;border:0;border-bottom:1px dashed var(--line);text-align:right;font:500 14px Barlow,system-ui,sans-serif}.mt td:last-child{font-weight:700}.mt tr:last-child td{border-bottom:0}tfoot .mt thead th{color:var(--head-ink);opacity:.7;border-color:rgba(255,255,255,.3)}tfoot .mt td{border-color:rgba(255,255,255,.25);color:var(--head-ink)}
+.q{margin:0 20px 24px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px}.q h2{font:700 22px "Barlow Condensed",sans-serif;margin:0 0 10px}.qr{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.qr select{font:500 15px Barlow,system-ui,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);display:block;margin-top:3px}.qt{margin:14px 0 6px;font-weight:600}#qout .mt{max-width:380px}
+.g{display:block;padding:5px 0;border-bottom:1px dashed var(--line);text-align:right}.g:last-child{border-bottom:0}.gm{display:block;font:600 13px Barlow,sans-serif}.g .n{display:block}td.c,td.t{vertical-align:top}td.c button{height:auto}tfoot td{vertical-align:top}tfoot .n,tfoot .gm{color:var(--head-ink)}tfoot .g{border-color:rgba(255,255,255,.25)}
+@media (max-width:560px){.row{grid-template-columns:1fr 1fr}.row>:first-child{grid-column:1/3}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Kilos de material por semana</h1>
+    <p class="sub">Toca un día para capturar lo que corre cada máquina. El cálculo se hace solo.</p>
+  </div>
+  <div class="nav">
+    <button id="prev" aria-label="Semana anterior">‹ Anterior</button>
+    <div class="range" id="range"></div>
+    <button id="next" aria-label="Semana siguiente">Siguiente ›</button>
+    <button id="today">Hoy</button>
+  </div>
+</header>
+<div class="opts">
+  <label style="display:none"><input type="checkbox" id="sumLargo" checked title="Sumar +3 en adhesivo y +9 en cenefa" aria-label="Sumar +3 en adhesivo y +9 en cenefa"></label>
+  <button id="clear">Borrar esta semana</button>
+</div>
+<div class="wrap"><table id="grid"></table></div>
+<section class="q"><h2>Consultar un rango de días</h2>
+<div class="qr">
+<label class="f">Máquina<select id="qm"></select></label>
+<label class="f">Desde<select id="qa"></select></label>
+<label class="f">Hasta<select id="qb"></select></label>
+<button class="pri" id="qgo">Calcular</button>
+</div>
+<div id="qout"></div></section>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="dlg">
+    <h2 id="dt"></h2>
+    <div class="sub" id="ds"></div>
+    <div class="list" id="list"></div>
+    <div class="row">
+      <label class="f">Medida<input type="text" id="med" placeholder="5x20, 15x20+3, 15x20+3+3, 5x20 S/L" autocomplete="off"></label>
+      <label class="f">Micras<input type="number" id="mic" inputmode="decimal" min="0" step="any"></label>
+      <label class="f">Piezas<input type="number" id="pie" inputmode="numeric" min="0" step="any" placeholder="5000"></label>
+    </div>
+    <div class="prev" id="pv">Escribe medida, micras y piezas para ver el cálculo.</div>
+    <button class="pri" id="add">Agregar</button>
+    <div class="foot"><span class="tot" id="dtot"></span><button id="close">Cerrar</button></div>
+  </div>
+</div>
+
+<script type="module">
+(function(){
+var MACH=20, DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+var MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var KEY='kilos-cal-v1', data={}, opt={sumLargo:true};
+try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');data=s.data||{};if(s.opt)opt=s.opt}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({data:data,opt:opt}))}catch(e){}}
+function mon(d){d=new Date(d);d.setHours(12,0,0,0);var w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return d}
+var week=mon(new Date());
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addD(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function fmt(n){return n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fnum(n){return n.toLocaleString('es-MX',{maximumFractionDigits:2})}
+
+function parse(t){
+  var m=/^\s*(\d+(?:\.\d+)?)\s*[xX×]\s*(\d+(?:\.\d+)?)((?:\s*\+\s*\d+(?:\.\d+)?)*)\s*(S\s*\/\s*L)?\s*$/i.exec(t||'');
+  if(!m)return null;
+  var ex=(m[3]||'').match(/\d+(?:\.\d+)?/g)||[], sum=0;
+  ex.forEach(function(v){sum+=parseFloat(v)});
+  var tipo=ex.length===0?'S/L':ex.length===1?'Adhesivo':'Cenefa';
+  
+  return {a:parseFloat(m[1]),l:parseFloat(m[2]),extra:sum,n:ex.length,tipo:tipo};
+}
+function calc(med,mic,pie){
+  var p=parse(med);if(!p||!(mic>0)||!(pie>0))return null;
+  var ex=opt.sumLargo?(p.n===1?p.extra:p.n>=2?9:0):0;
+  var tot=p.a*(p.l*2+ex)*mic, kg=tot/100000*(pie/100);
+  return {kg:kg,tipo:p.tipo,a:p.a,l:p.l,ld:p.l+(p.n===1?p.extra:p.n>=2?9:0),ex:ex,tot:tot,mic:mic,pie:pie};
+}
+function recalc(e){var r=calc(e.med,e.mic,e.pie);return r?r.kg:0}
+function norm(m){return m.replace(/\s+/g,'').toLowerCase().replace('×','x').replace('s/l','')}
+function groups(list){var g={},o=[];list.forEach(function(e){var r=calc(e.med,e.mic,e.pie);if(!r)return;var k=norm(e.med)+'|'+e.mic;if(!g[k]){g[k]={med:e.med,tipo:r.tipo,l:r.ld,mic:e.mic,kg:0,m:0};o.push(g[k])}g[k].kg+=r.kg;g[k].m+=e.pie*(r.l+r.ex)/100});return o}
+function gHtml(gs){return gs.map(function(g){return '<span class="g"><span class="gm">'+'Largo '+fnum(g.l)+' · '+fnum(g.mic)+' micras</span><span class="kg">'+fmt(g.kg)+' kg</span></span>'}).join('')}
+function gHtml(gs){return '<table class="mt"><thead><tr><th>Tipo</th><th>Largo</th><th>Micras</th><th>Kg</th></tr></thead><tbody>'+gs.map(function(g){return '<tr><td>'+g.tipo+'</td><td>'+fnum(g.l)+'</td><td>'+fnum(g.mic)+'</td><td><b>'+fmt(g.kg)+'</b></td></tr>'}).join('')+'</tbody></table>'}
+function cellKey(d,m){return iso(d)+'|'+m}
+function cellKg(k){return (data[k]||[]).reduce(function(s,e){return s+recalc(e)},0)}
+
+var grid=document.getElementById('grid');
+function render(){
+  var days=DAYS.map(function(_,i){return addD(week,i)});
+  var a=days[0],b=days[5];
+  document.getElementById('range').textContent=a.getDate()+' '+MESES[a.getMonth()]+' – '+b.getDate()+' '+MESES[b.getMonth()]+' '+b.getFullYear();
+  var h='<thead><tr><th class="m">Máquina</th>';
+  days.forEach(function(d,i){h+='<th>'+DAYS[i]+'<small>'+d.getDate()+' '+MESES[d.getMonth()]+'</small></th>'});
+  h+='<th>Total semana</th></tr></thead><tbody>';
+  var dayAll=[[],[],[],[],[],[]],weekAll=[];
+  for(var m=1;m<=MACH;m++){
+    h+='<tr><th class="m" scope="row">Máquina '+m+'</th>';var rowAll=[];
+    days.forEach(function(d,i){
+      var k=cellKey(d,m),arr=data[k]||[];rowAll=rowAll.concat(arr);dayAll[i]=dayAll[i].concat(arr);
+      h+='<td class="c"><button data-k="'+k+'" data-i="'+i+'" data-m="'+m+'" aria-label="Máquina '+m+', '+DAYS[i]+'">'+
+        (arr.length?gHtml(groups(arr)):'<span class="empty">+</span>')+'</button></td>';
+    });
+    weekAll=weekAll.concat(rowAll);h+='<td class="t">'+(rowAll.length?gHtml(groups(rowAll)):'<span class="empty">–</span>')+'</td></tr>';
+  }
+  h+='</tbody><tfoot><tr><th class="m">Resumen del día</th>';
+  dayAll.forEach(function(a){h+='<td>'+(a.length?gHtml(groups(a)):'–')+'</td>'});
+  h+='<td>'+(weekAll.length?gHtml(groups(weekAll)):'–')+'</td></tr></tfoot>';
+  grid.innerHTML=h;
+}
+
+var cur=null,ov=document.getElementById('ov');
+var med=document.getElementById('med'),mic=document.getElementById('mic'),pie=document.getElementById('pie'),pv=document.getElementById('pv');
+function openC(k,i,m){
+  cur={k:k,i:i,m:m};
+  document.getElementById('dt').textContent='Máquina '+m+' · '+DAYS[i];
+  document.getElementById('ds').textContent=addD(week,i).getDate()+' de '+MESES[addD(week,i).getMonth()];
+  ov.classList.add('on');drawList();preview();med.focus();
+}
+function drawList(){
+  var arr=data[cur.k]||[],l=document.getElementById('list'),h='';
+  arr.forEach(function(e,idx){
+    var r=calc(e.med,e.mic,e.pie);
+    h+='<div class="it"><span>'+esc(e.med)+' · '+e.mic+' micras · '+fnum(e.pie)+' pzas'+(r?' · '+r.tipo:'')+'</span><span><b>'+fmt(recalc(e))+' kg</b> <button data-del="'+idx+'">Quitar</button></span></div>';
+  });
+  l.innerHTML=h;
+  document.getElementById('dtot').textContent='';
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function preview(){
+  var t=med.value.trim();
+  if(!t&&!mic.value&&!pie.value){pv.className='prev';pv.textContent='Escribe medida, micras y piezas para ver el cálculo.';return}
+  if(t&&!parse(t)){pv.className='prev bad';pv.textContent='No entiendo la medida. Ejemplos: 5x20, 5x20 S/L, 15x20+3, 15x20+3+3';return}
+  var r=calc(t,parseFloat(mic.value),parseFloat(pie.value));
+  if(!r){pv.className='prev';pv.textContent='Falta micras o piezas.';return}
+  pv.className='prev';
+  pv.innerHTML='<b>'+r.tipo+'</b>: '+fnum(r.a)+' × ('+fnum(r.l)+' × 2'+(r.ex?' + '+fnum(r.ex):'')+') × '+fnum(r.mic)+' = '+fnum(r.tot)+' → '+fnum(r.tot/100000)+' × '+fnum(r.pie/100)+' = <b>'+fmt(r.kg)+' kg</b>';
+}
+[med,mic,pie].forEach(function(el){el.addEventListener('input',preview)});
+document.getElementById('add').onclick=function(){
+  var r=calc(med.value.trim(),parseFloat(mic.value),parseFloat(pie.value));
+  if(!r){preview();return}
+  (data[cur.k]=data[cur.k]||[]).push({med:med.value.trim(),mic:parseFloat(mic.value),pie:parseFloat(pie.value)});
+  save();med.value='';pie.value='';drawList();preview();render();med.focus();
+};
+var list=document.getElementById('list');
+list.addEventListener('click',function(e){
+  var d=e.target.getAttribute('data-del');if(d===null)return;
+  data[cur.k].splice(+d,1);if(!data[cur.k].length)delete data[cur.k];
+  save();drawList();render();
+});
+function closeD(){ov.classList.remove('on');cur=null}
+document.getElementById('close').onclick=closeD;
+ov.addEventListener('click',function(e){if(e.target===ov)closeD()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeD();if(e.key==='Enter'&&ov.classList.contains('on')&&e.target.tagName==='INPUT')document.getElementById('add').click()});
+grid.addEventListener('click',function(e){
+  var b=e.target.closest('button[data-k]');if(b)openC(b.dataset.k,+b.dataset.i,+b.dataset.m);
+});
+document.getElementById('prev').onclick=function(){week=addD(week,-7);render()};
+document.getElementById('next').onclick=function(){week=addD(week,7);render()};
+document.getElementById('today').onclick=function(){week=mon(new Date());render()};
+var sl=document.getElementById('sumLargo');sl.checked=opt.sumLargo;
+sl.onchange=function(){opt.sumLargo=sl.checked;save();render()};
+document.getElementById('clear').onclick=function(){
+  if(!confirm('¿Borrar todo lo capturado en esta semana?'))return;
+  for(var i=0;i<6;i++){for(var m=1;m<=MACH;m++){delete data[cellKey(addD(week,i),m)]}}
+  save();render();
+};
+var qm=document.getElementById('qm'),qa=document.getElementById('qa'),qb=document.getElementById('qb'),qo=document.getElementById('qout');
+var oh='<option value="all">Todas las máquinas</option>';for(var q=1;q<=MACH;q++)oh+='<option value="'+q+'">Máquina '+q+'</option>';qm.innerHTML=oh;qm.value='1';
+var dh='';DAYS.forEach(function(n,i){dh+='<option value="'+i+'">'+n+'</option>'});qa.innerHTML=dh;qb.innerHTML=dh;qa.value='0';qb.value='5';
+var qShown=false;
+function qrun(){
+  var a=+qa.value,b=+qb.value,t;if(a>b){t=a;a=b;b=t}
+  var ms=[];if(qm.value==='all'){for(var m=1;m<=MACH;m++)ms.push(m)}else ms=[+qm.value];
+  var list=[];for(var i=a;i<=b;i++){ms.forEach(function(mm){list=list.concat(data[cellKey(addD(week,i),mm)]||[])})}
+  var d1=addD(week,a),d2=addD(week,b);
+  var ti=(qm.value==='all'?'Todas las máquinas':'Máquina '+qm.value)+' · '+DAYS[a]+(a!==b?' a '+DAYS[b]:'')+' ('+d1.getDate()+' '+MESES[d1.getMonth()]+(a!==b?' – '+d2.getDate()+' '+MESES[d2.getMonth()]:'')+')';
+  qo.innerHTML='<div class="qt">'+ti+'</div>'+(list.length?gHtml(groups(list)):'<div class="n">No hay trabajos capturados en ese rango.</div>');
+  qShown=true;
+}
+document.getElementById('qgo').onclick=qrun;
+[qm,qa,qb].forEach(function(el){el.addEventListener('change',qrun)});
+['prev','next','today'].forEach(function(id){document.getElementById(id).addEventListener('click',function(){if(qShown)qrun()})});
+render();
+})();
+</script>
+</body>
+</html>
